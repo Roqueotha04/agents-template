@@ -1,18 +1,17 @@
-import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { pesosToCents } from "@/lib/format";
 import { toProductDetails } from "@/lib/products/product-details";
 import { updateProduct } from "@/lib/products/product-mutations";
 import { findProductById } from "@/lib/products/product-queries";
 import type { ProductDetailsInput } from "@/lib/products/product-schema";
-import { toProductView } from "../product-view";
-import { revalidateProductPages } from "../revalidate-product-pages";
-import { toolProblem, toolResult } from "../tool-results";
+import { defineCatalogTool, failed, succeeded } from "./catalog-tool";
+import { toProductView } from "./product-view";
+import { revalidateProductPages } from "./revalidate-product-pages";
 import { optionalWholeNumberInput, pesosInput, productIdInput } from "./tool-inputs";
 
-const productChangesSchema = {
+const productChangesShape = {
   nombre: z.string().trim().min(1).optional(),
-  descripcion: z.string().trim().nullable().optional().describe("null para borrarla"),
+  descripcion: z.string().trim().min(1).nullable().optional().describe("null para borrarla"),
   precio_minorista: pesosInput.optional(),
   precio_mayorista: pesosInput.nullable().optional().describe("Precio mayorista en pesos; null para quitarlo"),
   activo: z.boolean().optional().describe("false pausa el producto: deja de ofrecerse"),
@@ -20,7 +19,7 @@ const productChangesSchema = {
   volumen_ml: optionalWholeNumberInput.nullable().optional(),
 };
 
-type ProductChanges = z.infer<z.ZodObject<typeof productChangesSchema>>;
+type ProductChanges = z.output<z.ZodObject<typeof productChangesShape>>;
 
 function changedOr<Value>(change: Value | undefined, current: Value): Value {
   return change === undefined ? current : change;
@@ -47,27 +46,23 @@ function applyProductChanges(current: ProductDetailsInput, changes: ProductChang
   };
 }
 
-export function registerUpdateProductTool(server: McpServer) {
-  server.registerTool(
-    "actualizar_producto",
-    {
-      title: "Actualizar producto",
-      description:
-        "Cambia datos de un producto. Mandá solo los campos que cambian; el resto queda igual. El stock se cambia con ajustar_stock.",
-      inputSchema: { producto_id: productIdInput, ...productChangesSchema },
-      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true },
-    },
-    async ({ producto_id, ...changes }) => {
-      if (Object.values(changes).every((value) => value === undefined)) {
-        return toolProblem("No mandaste ningún cambio.");
-      }
-      const product = await findProductById(producto_id);
-      if (!product) return toolProblem("No existe un producto con ese id.");
+export const updateProductTool = defineCatalogTool({
+  name: "actualizar_producto",
+  title: "Actualizar producto",
+  description:
+    "Cambia datos de un producto. Mandá solo los campos que cambian; el resto queda igual. El stock se cambia con ajustar_stock.",
+  access: "write",
+  inputShape: { producto_id: productIdInput, ...productChangesShape },
+  async run({ producto_id, ...changes }) {
+    if (Object.values(changes).every((value) => value === undefined)) {
+      return failed("No mandaste ningún cambio.");
+    }
+    const product = await findProductById(producto_id);
+    if (!product) return failed("No existe un producto con ese id.");
 
-      await updateProduct(producto_id, applyProductChanges(toProductDetails(product), changes));
-      revalidateProductPages();
-      const updatedProduct = await findProductById(producto_id);
-      return toolResult({ producto: updatedProduct && toProductView(updatedProduct) });
-    },
-  );
-}
+    await updateProduct(producto_id, applyProductChanges(toProductDetails(product), changes));
+    revalidateProductPages();
+    const updatedProduct = await findProductById(producto_id);
+    return succeeded({ producto: updatedProduct && toProductView(updatedProduct) });
+  },
+});

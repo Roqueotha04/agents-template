@@ -2,13 +2,13 @@ import Image from "next/image";
 import { MessageScrollArea } from "@/components/chats/MessageScrollArea";
 import { EnterPresence } from "@/components/motion/EnterPresence";
 import { MotionListItem } from "@/components/motion/MotionListItem";
+import { TypingIndicator } from "@/components/ui/TypingIndicator";
 import { BRAND_LOGO_SRC, BRAND_NAME } from "@/lib/brand";
 import type { ConversationMessage } from "@/lib/db/schema";
 import type { SimulatorContact } from "./simulator-contact";
 import { SIMULATOR_TYPING_ROW_CLASSES, simulatorMessageRowClasses } from "./simulator-message-styles";
 import { SimulatorComposer } from "./SimulatorComposer";
 import { SimulatorMessage } from "./SimulatorMessage";
-import { SimulatorTypingIndicator } from "./SimulatorTypingIndicator";
 
 export function isVisibleToCustomer(message: Pick<ConversationMessage, "author">): boolean {
   return message.author !== "system";
@@ -45,7 +45,7 @@ export function PhoneSimulator({ contact, messages, isBotTyping }: PhoneSimulato
               ))}
               {isBotTyping && (
                 <MotionListItem key="typing" role="status" className={SIMULATOR_TYPING_ROW_CLASSES}>
-                  <SimulatorTypingIndicator />
+                  <TypingIndicator label="El bot está escribiendo" />
                 </MotionListItem>
               )}
             </EnterPresence>

@@ -1,9 +1,9 @@
 const DOT_DELAYS = ["0ms", "150ms", "300ms"] as const;
 
-export function SimulatorTypingIndicator() {
+export function TypingIndicator({ label }: { label: string }) {
   return (
     <span className="flex items-center gap-1">
-      <span className="sr-only">El bot está escribiendo</span>
+      <span className="sr-only">{label}</span>
       {DOT_DELAYS.map((delay) => (
         <span
           key={delay}

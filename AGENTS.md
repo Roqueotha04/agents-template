@@ -55,7 +55,9 @@ lib/
   conversations/         queries · mutations (receiveCustomerMessage = entrada única por canal) · agent-inputs
   checkout/              links (token 48 h) · state · queries · confirm-checkout
   agent/                 cliente Anthropic · system prompt · tools (una por archivo) · runAgentTurn
-  mcp/                   servidor MCP: access-tokens (token por persona → Actor assistant) · tools (una por archivo)
+  catalog-tools/         tools de productos y stock definidas una vez (CATALOG_TOOLS); las usan el MCP y el asistente
+  mcp/                   servidor MCP: access-tokens (token → Actor assistant) · adapta CATALOG_TOOLS a MCP
+  assistant/             asistente de gestión del panel (Claude Opus 5.5 + Tool Runner sobre CATALOG_TOOLS)
 components/
   ui/ layout/ orders/ customers/ products/ dashboard/ auth/ chats/ simulator/ faq/ agent/ checkout/ tasks/
   layout/navigation-items.ts  WORKSPACES: secciones e ítems de cada espacio (fuente única de la navegación)
@@ -87,9 +89,13 @@ proxy.ts                 redirección optimista a /login sin sesión (y de /logi
 - Flujo de compra: stock → DNI (cliente existente usa su segmento; nuevo: mayorista desde `WHOLESALE_MIN_UNITS`) → pedido `pending` + link `/checkout/[token]` → al confirmar pasa a `confirmed`.
 - Webhook real (próxima etapa): `app/api/whatsapp/webhook/route.ts` solo debe llamar a `receiveCustomerMessage` + `runAgentTurn` y enviar la respuesta por la API de Meta.
 
+## Asistente de gestión (burbuja del panel)
+- `AssistantLauncher` montado en el layout de Gestión vía `AppShell floatingAction`. La Server Action `askAssistant` recibe el transcript de Anthropic que guarda el cliente (solo se le agrega al final) y actúa con `actor = { type: "assistant", name: admin.name }`.
+- Una tool nueva de catálogo se agrega solo en `lib/catalog-tools/` y queda disponible en el MCP y en el asistente.
+
 ## Conector MCP (claude.ai)
 - `/api/mcp/[token]`, sin sesión: cada persona tiene su token en `MCP_ACCESS_TOKENS` (`nombre:token,…`, ≥32 caracteres). Token inválido → 404.
-- Actúa con `actor = { type: "assistant", name }`. Tools de productos y stock (sin borrar); llaman a `lib/products/*`.
+- Actúa con `actor = { type: "assistant", name }`. Usa `CATALOG_TOOLS` (productos y stock, sin borrar).
 
 ## Stock
 - `products.stockUnits` con check `>= 0`. Todo ajuste manual (panel o MCP) deja un registro en `stock_adjustments` con actor y motivo. Se descuenta al pasar `pending → confirmed` y se devuelve al cancelar desde `confirmed`/`preparing`, dentro del mismo CTE del cambio de estado. Editar ítems de un pedido confirmado reajusta el stock en el mismo `db.batch`.

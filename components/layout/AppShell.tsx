@@ -17,10 +17,20 @@ interface AppShellProps {
   adminName: string;
   chatsNeedingHuman: number;
   badgeCounts: NavigationBadgeCounts;
+  floatingAction?: ReactNode;
   children: ReactNode;
 }
 
-export function AppShell({ workspaceId, adminName, chatsNeedingHuman, badgeCounts, children }: AppShellProps) {
+export function AppShell({
+  workspaceId,
+  adminName,
+  chatsNeedingHuman,
+  badgeCounts,
+  floatingAction,
+  children,
+}: AppShellProps) {
+  const bottomSpacingClasses = floatingAction ? "pb-36 lg:pb-28" : "pb-28 lg:pb-14";
+
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[16.5rem_minmax(0,1fr)]">
       <aside className="sticky top-0 hidden h-dvh flex-col border-r border-line bg-paper/70 lg:flex">
@@ -38,11 +48,14 @@ export function AppShell({ workspaceId, adminName, chatsNeedingHuman, badgeCount
 
       <MobileHeader workspaceId={workspaceId} chatsNeedingHuman={chatsNeedingHuman} />
 
-      <main className={`mx-auto w-full px-4 pt-6 pb-28 sm:px-6 lg:px-10 lg:pt-10 lg:pb-14 ${MAIN_WIDTH_CLASSES[workspaceId]}`}>
+      <main
+        className={`mx-auto w-full px-4 pt-6 sm:px-6 lg:px-10 lg:pt-10 ${bottomSpacingClasses} ${MAIN_WIDTH_CLASSES[workspaceId]}`}
+      >
         {children}
       </main>
 
       <BottomNavigation workspaceId={workspaceId} badgeCounts={badgeCounts} />
+      {floatingAction}
     </div>
   );
 }
