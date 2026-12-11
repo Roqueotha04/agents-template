@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ProductCard } from "@/components/products/ProductCard";
+import { ProductTable } from "@/components/products/ProductTable";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { LinkButton } from "@/components/ui/LinkButton";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -15,21 +15,15 @@ export default async function ProductsPage() {
       <PageHeader
         eyebrow="Catálogo"
         title="Productos"
-        description="Precios por unidad. Los pedidos nuevos toman el precio vigente al momento de cargarse."
+        description="Precios por unidad y stock disponible. Los pedidos nuevos toman el precio vigente al momento de cargarse."
         actions={<LinkButton href="/productos/nuevo">Nuevo producto</LinkButton>}
       />
       {products.length > 0 ? (
-        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          {products.map((product) => (
-            <li key={product.id}>
-              <ProductCard product={product} />
-            </li>
-          ))}
-        </ul>
+        <ProductTable products={products} />
       ) : (
         <EmptyState
           title="El catálogo está vacío"
-          description="Cargá los sabores a mano o importalos desde la tienda con pnpm db:import-products."
+          description="Cargá el primer producto con su stock inicial para que el bot pueda venderlo."
           action={<LinkButton href="/productos/nuevo">Nuevo producto</LinkButton>}
         />
       )}

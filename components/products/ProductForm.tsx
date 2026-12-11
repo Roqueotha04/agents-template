@@ -22,6 +22,16 @@ export function ProductForm({ product }: { product?: Product }) {
       <div className="grid gap-4 sm:grid-cols-2">
         <TextField name="name" label="Nombre" required defaultValue={product?.name} errors={errors?.name} />
         <TextField
+          name="slug"
+          label="Slug"
+          placeholder="latte-caramelo"
+          hint="Identificador corto que usa el bot. Si lo dejás vacío, se arma con el nombre."
+          autoCapitalize="none"
+          spellCheck={false}
+          defaultValue={product?.slug ?? ""}
+          errors={errors?.slug}
+        />
+        <TextField
           name="imageUrl"
           label="Foto"
           placeholder="https://…"
@@ -68,17 +78,19 @@ export function ProductForm({ product }: { product?: Product }) {
           defaultValue={product?.volumeMl ?? ""}
           errors={errors?.volumeMl}
         />
-        <TextField
-          name="stockUnits"
-          type="number"
-          inputMode="numeric"
-          min={0}
-          step={1}
-          label="Stock (unidades)"
-          required
-          defaultValue={product?.stockUnits ?? ""}
-          errors={errors?.stockUnits}
-        />
+        {!product && (
+          <TextField
+            name="stockUnits"
+            type="number"
+            inputMode="numeric"
+            min={0}
+            step={1}
+            label="Stock inicial (unidades)"
+            hint="Después lo movés desde Reponer, en la ficha del producto."
+            required
+            errors={errors?.stockUnits}
+          />
+        )}
         <TextAreaField
           name="description"
           label="Descripción"

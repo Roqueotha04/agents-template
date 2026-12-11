@@ -3,6 +3,7 @@ import {
   boolean,
   check,
   customType,
+  date,
   index,
   integer,
   jsonb,
@@ -50,7 +51,7 @@ export const orderEventKindEnum = pgEnum("order_event_kind", [
   "note_added",
 ]);
 
-export const actorTypeEnum = pgEnum("actor_type", ["admin", "chatbot", "system"]);
+export const actorTypeEnum = pgEnum("actor_type", ["admin", "chatbot", "system", "assistant"]);
 
 export const conversationChannelEnum = pgEnum("conversation_channel", ["whatsapp", "instagram"]);
 
@@ -105,6 +106,23 @@ export const products = pgTable(
     ...timestamps,
   },
   (table) => [check("products_stock_units_non_negative", sql`${table.stockUnits} >= 0`)],
+);
+
+export const stockAdjustments = pgTable(
+  "stock_adjustments",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    productId: uuid()
+      .notNull()
+      .references(() => products.id, { onDelete: "cascade" }),
+    deltaUnits: integer().notNull(),
+    resultingStockUnits: integer().notNull(),
+    reason: text(),
+    actorType: actorTypeEnum().notNull(),
+    actorName: text().notNull(),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index("stock_adjustments_product_idx").on(table.productId, table.createdAt)],
 );
 
 export const customers = pgTable(
@@ -254,6 +272,19 @@ export const checkoutLinks = pgTable(
   (table) => [index("checkout_links_order_idx").on(table.orderId)],
 );
 
+export const tasks = pgTable(
+  "tasks",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    title: text().notNull(),
+    dueOn: date({ mode: "string" }),
+    completedAt: timestamp({ withTimezone: true }),
+    createdByName: text().notNull(),
+    ...timestamps,
+  },
+  (table) => [index("tasks_completed_at_idx").on(table.completedAt)],
+);
+
 export type Product = typeof products.$inferSelect;
 export type Customer = typeof customers.$inferSelect;
 export type Order = typeof orders.$inferSelect;
@@ -272,3 +303,4 @@ export type ConversationChannel = (typeof conversationChannelEnum.enumValues)[nu
 export type ConversationMode = (typeof conversationModeEnum.enumValues)[number];
 export type MessageAuthor = (typeof messageAuthorEnum.enumValues)[number];
 export type CheckoutLink = typeof checkoutLinks.$inferSelect;
+export type Task = typeof tasks.$inferSelect;

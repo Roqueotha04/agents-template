@@ -26,11 +26,11 @@ Next.js 16 (App Router, Server Components + Server Actions) + React 19 + Tailwin
 ## Arquitectura
 ```
 app/
-  login/                 login (pública); al entrar redirige a /espacios
-  espacios/              selector de espacio de trabajo (Gestión o Atención), protegido
+  login/                 login (pública); al entrar redirige directo a Gestión (/)
   (gestion)/             espacio Gestión; layout.tsx llama requireAdmin() y monta AppShell workspace="gestion"
     page.tsx             resumen
     pedidos/ · pedidos/nuevo/ · pedidos/[id]/ · pedidos/[id]/editar/
+    tareas/              tareas manuales + pendientes que detecta el sistema
     clientes/ · clientes/nuevo/ · clientes/[id]/ · clientes/[id]/editar/
     productos/ · productos/nuevo/ · productos/[id]/
     agente/ · agente/faq/ estado del bot y preguntas frecuentes (configuración)
@@ -39,8 +39,9 @@ app/
     simulador/           simulador de WhatsApp
   (gestion|atencion)/template.tsx  transición de entrada de página (PageTransition)
   checkout/[token]/      pública: el cliente confirma su pedido (excepción en proxy.ts)
+  api/mcp/[token]/       servidor MCP para el conector de claude.ai (lo autoriza el token)
 actions/                 Server Actions ("use server"): auth, orders, customers, products,
-                         conversations, simulator, faq, checkout (pública, la autoriza el token)
+                         conversations, simulator, faq, tasks, checkout (pública, la autoriza el token)
 lib/
   brand.ts               nombre, logo y prefijo de código de pedido (fuente única de la marca)
   db/                    schema.ts (Drizzle) · client.ts (getDb lazy) · errors.ts
@@ -49,17 +50,18 @@ lib/
                          order-queries · order-mutations · order-filters · actor
   customers/ · products/ mismo patrón: *-schema, *-queries, *-mutations
                          customer-identity (DNI/teléfono para el bot) · products/stock
+  tasks/                 task-schema · task-queries · task-mutations · task-due · operational-tasks
   faq/                   schema · queries · mutations · faq-search (full-text 'spanish', el RAG del bot)
   conversations/         queries · mutations (receiveCustomerMessage = entrada única por canal) · agent-inputs
   checkout/              links (token 48 h) · state · queries · confirm-checkout
   agent/                 cliente Anthropic · system prompt · tools (una por archivo) · runAgentTurn
+  mcp/                   servidor MCP: access-tokens (token por persona → Actor assistant) · tools (una por archivo)
 components/
-  ui/ layout/ orders/ customers/ products/ dashboard/ auth/ chats/ simulator/ faq/ agent/ checkout/
+  ui/ layout/ orders/ customers/ products/ dashboard/ auth/ chats/ simulator/ faq/ agent/ checkout/ tasks/
   layout/navigation-items.ts  WORKSPACES: secciones e ítems de cada espacio (fuente única de la navegación)
   motion/                wrappers cliente mínimos de motion (MotionProvider, PageTransition, EnterPresence…)
-  workspaces/            tarjetas del selector de espacio
 scripts/                 seed.ts · remove-admin.ts · data/ (seed-catalog, seed-faq)
-proxy.ts                 redirección optimista a /login sin sesión (y de /login a /espacios con sesión)
+proxy.ts                 redirección optimista a /login sin sesión (y de /login a / con sesión)
 ```
 - Las rutas **solo componen**: leen datos con `*-queries` y renderizan componentes.
 - Las **reglas de negocio viven en `lib/`**, nunca en actions ni componentes. Las Server Actions solo: verifican sesión → validan con Zod → llaman a `lib/*-mutations` → `revalidatePath`/`redirect`.
@@ -71,6 +73,8 @@ proxy.ts                 redirección optimista a /login sin sesión (y de /logi
 - **Pedido**: `type` (retail | wholesale | distribution), `channel` (admin_panel | whatsapp | instagram | web | phone), `status`.
 - **Estados** (`lib/orders/status.ts`): pending → confirmed → preparing → in_transit → delivered; cancelled desde pending/confirmed/preparing. Los productos solo se modifican en pending/confirmed (`canEditItems`). Esa es la condición que va a usar el chatbot.
 - **Precios**: en centavos (`*_cents`, enteros). Precio por unidad minorista y mayorista; mayorista y distribución usan el mayorista. El servidor siempre recalcula precios desde la base; nunca confía en el cliente.
+- **Productos**: `slug` único (editable; si se deja vacío se arma con el nombre), es la clave que usa el bot. El stock inicial se carga al crear; después solo se mueve con Reponer/Descontar (`adjustProductStock`, un `UPDATE stock = stock ± n` atómico, el check `>= 0` impide quedar en negativo).
+- **Tareas**: tabla `tasks` (título, `dueOn` opcional, `completedAt`). La página `/tareas` suma los pendientes operativos (`lib/tasks/operational-tasks.ts`): pedidos por confirmar/preparar/despachar, stock bajo y chats que esperan a una persona.
 - **Ítems**: guardan `productName` y `unitPriceCents` como snapshot del momento del pedido.
 - **Clientes**: teléfono normalizado `+549…`, Instagram sin `@` en minúscula y DNI solo dígitos, los tres únicos: son las claves con las que el chatbot identifica al cliente.
 - Cambio de estado: un solo `UPDATE … WHERE status = actual` + `INSERT` del evento en un CTE (atómico, sin carreras). Crear/editar ítems usa `db.batch` (transacción HTTP de Neon).
@@ -83,11 +87,15 @@ proxy.ts                 redirección optimista a /login sin sesión (y de /logi
 - Flujo de compra: stock → DNI (cliente existente usa su segmento; nuevo: mayorista desde `WHOLESALE_MIN_UNITS`) → pedido `pending` + link `/checkout/[token]` → al confirmar pasa a `confirmed`.
 - Webhook real (próxima etapa): `app/api/whatsapp/webhook/route.ts` solo debe llamar a `receiveCustomerMessage` + `runAgentTurn` y enviar la respuesta por la API de Meta.
 
+## Conector MCP (claude.ai)
+- `/api/mcp/[token]`, sin sesión: cada persona tiene su token en `MCP_ACCESS_TOKENS` (`nombre:token,…`, ≥32 caracteres). Token inválido → 404.
+- Actúa con `actor = { type: "assistant", name }`. Tools de productos y stock (sin borrar); llaman a `lib/products/*`.
+
 ## Stock
-- `products.stockUnits` con check `>= 0`. Se descuenta al pasar `pending → confirmed` y se devuelve al cancelar desde `confirmed`/`preparing`, dentro del mismo CTE del cambio de estado. Editar ítems de un pedido confirmado reajusta el stock en el mismo `db.batch`.
+- `products.stockUnits` con check `>= 0`. Todo ajuste manual (panel o MCP) deja un registro en `stock_adjustments` con actor y motivo. Se descuenta al pasar `pending → confirmed` y se devuelve al cancelar desde `confirmed`/`preparing`, dentro del mismo CTE del cambio de estado. Editar ítems de un pedido confirmado reajusta el stock en el mismo `db.batch`.
 
 ## Base de datos
-- Variables en `.env.local` (ver `.env.example`): `DATABASE_URL`, `SESSION_SECRET` (≥32 chars), `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_NAME`, `CLAUDE_API_KEY`, `APP_BASE_URL` (para armar el link de checkout).
+- Variables en `.env.local` (ver `.env.example`): `DATABASE_URL`, `SESSION_SECRET` (≥32 chars), `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_NAME`, `CLAUDE_API_KEY`, `APP_BASE_URL` (para armar el link de checkout), `MCP_ACCESS_TOKENS`.
 - `pnpm db:push` aplica el esquema · `pnpm db:seed` crea/actualiza el admin, el catálogo base y las preguntas frecuentes · `pnpm db:remove-admin <email>` borra un admin.
 
 ## Ejecución — alcance estricto

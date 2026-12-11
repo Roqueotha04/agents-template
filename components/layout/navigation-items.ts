@@ -5,6 +5,7 @@ import {
   Headset,
   Inbox,
   LayoutDashboard,
+  ListTodo,
   Package,
   ReceiptText,
   Smartphone,
@@ -41,7 +42,7 @@ export const WORKSPACES: Record<WorkspaceId, Workspace> = {
   gestion: {
     id: "gestion",
     label: "Gestión",
-    description: "Pedidos, clientes, catálogo y la configuración del bot de ventas.",
+    description: "Pedidos, tareas, clientes, catálogo y la configuración del bot de ventas.",
     icon: Briefcase,
     homeHref: "/",
     sections: [
@@ -50,6 +51,7 @@ export const WORKSPACES: Record<WorkspaceId, Workspace> = {
         items: [
           { href: "/", label: "Resumen", icon: LayoutDashboard },
           { href: "/pedidos", label: "Pedidos", icon: ReceiptText },
+          { href: "/tareas", label: "Tareas", icon: ListTodo },
         ],
       },
       {

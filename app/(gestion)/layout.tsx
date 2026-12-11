@@ -1,11 +1,21 @@
 import { AppShell } from "@/components/layout/AppShell";
 import { requireAdmin } from "@/lib/auth/dal";
 import { countConversationsNeedingHuman } from "@/lib/conversations/conversation-queries";
+import { countOpenTasks } from "@/lib/tasks/task-queries";
 
 export default async function GestionLayout({ children }: { children: React.ReactNode }) {
-  const [admin, chatsNeedingHuman] = await Promise.all([requireAdmin(), countConversationsNeedingHuman()]);
+  const [admin, chatsNeedingHuman, openTasks] = await Promise.all([
+    requireAdmin(),
+    countConversationsNeedingHuman(),
+    countOpenTasks(),
+  ]);
   return (
-    <AppShell workspaceId="gestion" adminName={admin.name} chatsNeedingHuman={chatsNeedingHuman} badgeCounts={{}}>
+    <AppShell
+      workspaceId="gestion"
+      adminName={admin.name}
+      chatsNeedingHuman={chatsNeedingHuman}
+      badgeCounts={{ "/tareas": openTasks }}
+    >
       {children}
     </AppShell>
   );

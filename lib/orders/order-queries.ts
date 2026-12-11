@@ -71,15 +71,20 @@ export async function countPendingOrders() {
   return result?.total ?? 0;
 }
 
-const startOfCurrentMonthInArgentina =sql`date_trunc('month', now() at time zone 'America/Argentina/Buenos_Aires') at time zone 'America/Argentina/Buenos_Aires'`;
+const startOfCurrentMonthInArgentina = sql`date_trunc('month', now() at time zone 'America/Argentina/Buenos_Aires') at time zone 'America/Argentina/Buenos_Aires'`;
+
+export async function countOrdersByStatus(): Promise<Partial<Record<OrderStatus, number>>> {
+  const statusCounts = await getDb()
+    .select({ status: orders.status, total: count() })
+    .from(orders)
+    .groupBy(orders.status);
+  return Object.fromEntries(statusCounts.map(({ status, total }) => [status, total]));
+}
 
 export async function getDashboardSummary() {
   const db = getDb();
-  const [statusCounts, [monthTotals], recentOrders] = await Promise.all([
-    db
-      .select({ status: orders.status, total: count() })
-      .from(orders)
-      .groupBy(orders.status),
+  const [countByStatus, [monthTotals], recentOrders] = await Promise.all([
+    countOrdersByStatus(),
     db
       .select({ orderCount: count(), revenueCents: sum(orders.totalCents).mapWith(Number) })
       .from(orders)
@@ -91,10 +96,6 @@ export async function getDashboardSummary() {
       .orderBy(desc(orders.createdAt))
       .limit(6),
   ]);
-
-  const countByStatus = Object.fromEntries(
-    statusCounts.map(({ status, total }) => [status, total]),
-  ) as Partial<Record<OrderStatus, number>>;
 
   return {
     countByStatus,

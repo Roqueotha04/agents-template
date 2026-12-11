@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { pesosToCents } from "@/lib/format";
 
 function blankToNull(value: unknown): unknown {
   if (value === null || value === undefined) return null;
@@ -16,19 +17,17 @@ export const optionalNonNegativeInteger = z.preprocess(
   z.coerce.number().int({ error: "Tiene que ser un número entero" }).nonnegative().nullable(),
 );
 
-const pesosToCentsNumber = (pesos: number) => Math.round(pesos * 100);
-
 export const requiredPriceInCents = z.coerce
   .number({ error: "Ingresá un precio" })
   .positive({ error: "El precio tiene que ser mayor a 0" })
-  .transform(pesosToCentsNumber);
+  .transform(pesosToCents);
 
 export const optionalPriceInCents = z.preprocess(
   blankToNull,
   z.coerce
     .number()
     .positive({ error: "El precio tiene que ser mayor a 0" })
-    .transform(pesosToCentsNumber)
+    .transform(pesosToCents)
     .nullable(),
 );
 

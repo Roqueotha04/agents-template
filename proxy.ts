@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { decryptSession, SESSION_COOKIE_NAME } from "@/lib/auth/session-token";
 
 const LOGIN_PATH = "/login";
-const WORKSPACE_PICKER_PATH = "/espacios";
+const GESTION_HOME_PATH = "/";
 const PUBLIC_PATH_PREFIXES = ["/checkout/"];
 
 function isPublicPath(pathname: string): boolean {
@@ -18,7 +18,7 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(new URL(LOGIN_PATH, request.nextUrl));
   }
   if (session && isLoginPage) {
-    return NextResponse.redirect(new URL(WORKSPACE_PICKER_PATH, request.nextUrl));
+    return NextResponse.redirect(new URL(GESTION_HOME_PATH, request.nextUrl));
   }
   return NextResponse.next();
 }

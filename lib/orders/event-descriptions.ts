@@ -5,6 +5,7 @@ const ACTOR_TYPE_LABELS: Record<ActorType, string> = {
   admin: "",
   chatbot: "Chatbot",
   system: "Sistema",
+  assistant: "Claude",
 };
 
 export function describeOrderEvent(event: OrderEvent): string {
