@@ -7,7 +7,7 @@ export function SidebarAccount({ adminName }: { adminName: string }) {
     <div className="flex items-center gap-3 rounded-card border border-line bg-paper p-2.5 shadow-control">
       <span
         aria-hidden
-        className="grid size-9 shrink-0 place-items-center rounded-full bg-coral/12 text-sm font-semibold text-coral-deep"
+        className="grid size-9 shrink-0 place-items-center rounded-full bg-brand/12 text-sm font-semibold text-brand-deep"
       >
         {initial}
       </span>

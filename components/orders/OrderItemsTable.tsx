@@ -7,7 +7,7 @@ interface OrderItemsTableProps {
 }
 
 export function OrderItemsTable({ items, totalCents }: OrderItemsTableProps) {
-  const totalCans = items.reduce((total, item) => total + item.quantity, 0);
+  const totalUnits = items.reduce((total, item) => total + item.quantity, 0);
 
   return (
     <table className="w-full text-left">
@@ -15,8 +15,8 @@ export function OrderItemsTable({ items, totalCents }: OrderItemsTableProps) {
       <thead>
         <tr className="border-b border-line text-xs text-ink-faint">
           <th scope="col" className="pb-2 font-medium">Sabor</th>
-          <th scope="col" className="pb-2 text-right font-medium">Latas</th>
-          <th scope="col" className="hidden pb-2 text-right font-semibold sm:table-cell">Precio x lata</th>
+          <th scope="col" className="pb-2 text-right font-medium">Unidades</th>
+          <th scope="col" className="hidden pb-2 text-right font-semibold sm:table-cell">Precio x unidad</th>
           <th scope="col" className="pb-2 text-right font-medium">Subtotal</th>
         </tr>
       </thead>
@@ -37,7 +37,7 @@ export function OrderItemsTable({ items, totalCents }: OrderItemsTableProps) {
       <tfoot>
         <tr className="border-t border-line-strong">
           <th scope="row" className="pt-3 font-semibold">Total</th>
-          <td className="pt-3 text-right font-semibold tabular-nums">{totalCans}</td>
+          <td className="pt-3 text-right font-semibold tabular-nums">{totalUnits}</td>
           <td className="hidden sm:table-cell" />
           <td className="pt-3 text-right text-lg font-semibold tracking-tight tabular-nums">
             {formatCurrency(totalCents)}

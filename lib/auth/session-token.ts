@@ -1,6 +1,6 @@
 import { jwtVerify, SignJWT } from "jose";
 
-export const SESSION_COOKIE_NAME = "deseado_session";
+export const SESSION_COOKIE_NAME = "estudio_ve_session";
 export const SESSION_DURATION_MS = 7 * 24 * 60 * 60 * 1000;
 
 export interface SessionPayload {

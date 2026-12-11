@@ -15,7 +15,7 @@ export default async function ProductsPage() {
       <PageHeader
         eyebrow="Catálogo"
         title="Productos"
-        description="Precios por lata. Los pedidos nuevos toman el precio vigente al momento de cargarse."
+        description="Precios por unidad. Los pedidos nuevos toman el precio vigente al momento de cargarse."
         actions={<LinkButton href="/productos/nuevo">Nuevo producto</LinkButton>}
       />
       {products.length > 0 ? (

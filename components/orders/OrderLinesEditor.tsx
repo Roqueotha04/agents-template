@@ -27,7 +27,7 @@ export function OrderLinesEditor({ products, orderType, initialLines = [], error
     (total, line) => total + (unitPriceFor(line.productId) ?? 0) * line.quantity,
     0,
   );
-  const totalCans = lines.reduce((total, line) => total + line.quantity, 0);
+  const totalUnits = lines.reduce((total, line) => total + line.quantity, 0);
 
   return (
     <fieldset className="flex flex-col gap-3">
@@ -47,7 +47,7 @@ export function OrderLinesEditor({ products, orderType, initialLines = [], error
           />
         ))}
       </ul>
-      {errors?.[0] && <p className="text-sm text-coral-deep">{errors[0]}</p>}
+      {errors?.[0] && <p className="text-sm text-brand-deep">{errors[0]}</p>}
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
         <button
           type="button"
@@ -58,7 +58,7 @@ export function OrderLinesEditor({ products, orderType, initialLines = [], error
           Agregar otro sabor
         </button>
         <p className="text-right">
-          <span className="block text-xs text-ink-faint">{totalCans} latas · total estimado</span>
+          <span className="block text-xs text-ink-faint">{totalUnits} unidades · total estimado</span>
           <span className="text-xl font-semibold tracking-tight text-ink tabular-nums">
             {formatCurrency(totalCents)}
           </span>

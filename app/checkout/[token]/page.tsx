@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CheckoutCard } from "@/components/checkout/CheckoutCard";
+import { BRAND_NAME } from "@/lib/brand";
 import { findCheckoutByToken } from "@/lib/checkout/checkout-queries";
 
 export const metadata: Metadata = {
-  title: { absolute: "Confirmá tu pedido · Deseado" },
+  title: { absolute: `Confirmá tu pedido · ${BRAND_NAME}` },
   robots: { index: false, follow: false },
 };
 

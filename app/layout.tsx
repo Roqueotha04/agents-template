@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { DM_Mono, DM_Sans } from "next/font/google";
 import { MotionProvider } from "@/components/motion/MotionProvider";
+import { BRAND_NAME } from "@/lib/brand";
 import "./globals.css";
 
 const bodyFont = DM_Sans({
@@ -17,8 +18,8 @@ const monoFont = DM_Mono({
 });
 
 export const metadata: Metadata = {
-  title: { default: "Deseado · Gestión", template: "%s · Deseado" },
-  description: "Pedidos, clientes y productos de Deseado en un solo lugar.",
+  title: { default: `${BRAND_NAME} · Gestión`, template: `%s · ${BRAND_NAME}` },
+  description: `Pedidos, clientes y productos de ${BRAND_NAME} en un solo lugar.`,
   robots: { index: false, follow: false },
 };
 

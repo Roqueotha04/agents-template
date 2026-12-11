@@ -23,7 +23,7 @@ export function ConversationRow({ conversation, filter, isSelected }: Conversati
     <Link
       href={buildConversationHref(conversation.id, filter)}
       aria-current={isSelected ? "page" : undefined}
-      className="flex gap-3 px-4 py-3.5 transition-colors hover:bg-muted/60 aria-[current=page]:bg-muted aria-[current=page]:shadow-[inset_2px_0_0_var(--coral)]"
+      className="flex gap-3 px-4 py-3.5 transition-colors hover:bg-muted/60 aria-[current=page]:bg-muted aria-[current=page]:shadow-[inset_2px_0_0_var(--brand)]"
     >
       <ConversationAvatar displayName={displayName} />
       <div className="min-w-0 flex-1">

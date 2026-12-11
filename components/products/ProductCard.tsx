@@ -1,7 +1,7 @@
-import Image from "next/image";
 import Link from "next/link";
 import type { Product } from "@/lib/db/schema";
 import { formatCurrency } from "@/lib/format";
+import { ProductThumbnail } from "./ProductThumbnail";
 import { StockBadge } from "./StockBadge";
 
 export function ProductCard({ product }: { product: Product }) {
@@ -16,11 +16,7 @@ export function ProductCard({ product }: { product: Product }) {
         product.isActive ? "" : "opacity-60"
       }`}
     >
-      <div className="img-shimmer relative size-20 shrink-0 overflow-hidden rounded-control">
-        {product.imageUrl && (
-          <Image src={product.imageUrl} alt={`Lata de ${product.name}`} fill sizes="80px" className="object-cover" />
-        )}
-      </div>
+      <ProductThumbnail imageUrl={product.imageUrl} name={product.name} />
       <div className="min-w-0 flex-1">
         <div className="flex items-start justify-between gap-2">
           <h2 className="font-semibold text-ink">{product.name}</h2>

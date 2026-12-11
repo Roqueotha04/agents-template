@@ -5,7 +5,7 @@ interface FormMessageProps {
 export function FormMessage({ message }: FormMessageProps) {
   if (!message) return null;
   return (
-    <p role="alert" className="rounded-control border border-coral/20 bg-coral/6 px-4 py-3 text-sm font-medium text-coral-deep">
+    <p role="alert" className="rounded-control border border-brand/20 bg-brand/6 px-4 py-3 text-sm font-medium text-brand-deep">
       {message}
     </p>
   );

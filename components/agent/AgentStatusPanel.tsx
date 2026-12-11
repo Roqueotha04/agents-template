@@ -12,10 +12,10 @@ export function AgentStatusPanel({ isConfigured, modelLabel }: AgentStatusPanelP
       action={
         <span
           className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium ${
-            isConfigured ? "bg-leaf/10 text-leaf" : "bg-coral/10 text-coral-deep"
+            isConfigured ? "bg-leaf/10 text-leaf" : "bg-brand/10 text-brand-deep"
           }`}
         >
-          <span aria-hidden className={`size-1.5 rounded-full ${isConfigured ? "bg-leaf" : "bg-coral"}`} />
+          <span aria-hidden className={`size-1.5 rounded-full ${isConfigured ? "bg-leaf" : "bg-brand"}`} />
           {isConfigured ? "En línea" : "Sin configurar"}
         </span>
       }
@@ -26,7 +26,7 @@ export function AgentStatusPanel({ isConfigured, modelLabel }: AgentStatusPanelP
           frecuentes, el stock y los pedidos reales.
         </p>
       ) : (
-        <p className="text-sm text-coral-deep">
+        <p className="text-sm text-brand-deep">
           Falta la variable <code className="font-mono">CLAUDE_API_KEY</code> en el entorno: sin ella el bot no puede
           responder.
         </p>

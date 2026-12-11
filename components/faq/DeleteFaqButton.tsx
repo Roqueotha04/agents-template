@@ -10,7 +10,7 @@ export function DeleteFaqButton({ faqId }: { faqId: string }) {
       </summary>
       <form
         action={deleteFaqEntryAction.bind(null, faqId)}
-        className="flex flex-col gap-3 rounded-control border border-coral/20 bg-coral/6 p-4 sm:flex-row sm:items-center sm:justify-between"
+        className="flex flex-col gap-3 rounded-control border border-brand/20 bg-brand/6 p-4 sm:flex-row sm:items-center sm:justify-between"
       >
         <p className="text-sm text-ink">
           El agente deja de usarla al instante y no se puede recuperar. Si solo querés frenarla, pausala.

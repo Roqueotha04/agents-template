@@ -1,10 +1,11 @@
 import "./load-env";
 import { sql } from "drizzle-orm";
 import { hashPassword } from "@/lib/auth/password";
+import { BRAND_NAME } from "@/lib/brand";
 import { getDb } from "@/lib/db/client";
 import { admins, faqEntries, products } from "@/lib/db/schema";
-import { DESEADO_CATALOG } from "./data/deseado-catalog";
-import { DESEADO_FAQ } from "./data/deseado-faq";
+import { SEED_CATALOG } from "./data/seed-catalog";
+import { SEED_FAQ } from "./data/seed-faq";
 
 function readRequiredEnv(name: string): string {
   const value = process.env[name];
@@ -15,7 +16,7 @@ function readRequiredEnv(name: string): string {
 async function seedAdmin() {
   const email = readRequiredEnv("ADMIN_EMAIL").toLowerCase();
   const passwordHash = await hashPassword(readRequiredEnv("ADMIN_PASSWORD"));
-  const name = process.env.ADMIN_NAME ?? "Administración Deseado";
+  const name = process.env.ADMIN_NAME ?? `Administración ${BRAND_NAME}`;
 
   await getDb()
     .insert(admins)
@@ -28,7 +29,7 @@ async function seedAdmin() {
 async function seedCatalog() {
   const syncedProducts = await getDb()
     .insert(products)
-    .values([...DESEADO_CATALOG])
+    .values([...SEED_CATALOG])
     .onConflictDoUpdate({
       target: products.slug,
       set: {
@@ -45,11 +46,11 @@ async function seedCatalog() {
 async function seedFaq() {
   const existingQuestions = await getDb().select({ question: faqEntries.question }).from(faqEntries);
   const knownQuestions = new Set(existingQuestions.map((entry) => entry.question));
-  const missingEntries = DESEADO_FAQ.filter((entry) => !knownQuestions.has(entry.question));
+  const missingEntries = SEED_FAQ.filter((entry) => !knownQuestions.has(entry.question));
 
   if (missingEntries.length > 0) await getDb().insert(faqEntries).values([...missingEntries]);
 
-  console.log(`Preguntas frecuentes nuevas: ${missingEntries.length} de ${DESEADO_FAQ.length}`);
+  console.log(`Preguntas frecuentes nuevas: ${missingEntries.length} de ${SEED_FAQ.length}`);
 }
 
 async function seed() {

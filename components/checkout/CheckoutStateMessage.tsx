@@ -10,8 +10,8 @@ interface CheckoutStateMessageProps {
 const stateToneClasses: Record<ClosedCheckoutState, string> = {
   confirmed: "border-leaf/20 bg-leaf/8 text-ink",
   expired: "border-sun/40 bg-sun/12 text-ink",
-  cancelled: "border-coral/20 bg-coral/6 text-coral-deep",
-  unavailable: "border-coral/20 bg-coral/6 text-coral-deep",
+  cancelled: "border-brand/20 bg-brand/6 text-brand-deep",
+  unavailable: "border-brand/20 bg-brand/6 text-brand-deep",
 };
 
 function describeCheckoutState(state: ClosedCheckoutState, orderNumber: number) {

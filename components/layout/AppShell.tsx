@@ -25,7 +25,7 @@ export function AppShell({ workspaceId, adminName, chatsNeedingHuman, badgeCount
     <div className="min-h-dvh lg:grid lg:grid-cols-[16.5rem_minmax(0,1fr)]">
       <aside className="sticky top-0 hidden h-dvh flex-col border-r border-line bg-paper/70 lg:flex">
         <div className="flex flex-col gap-4 border-b border-line px-4 pt-5 pb-4">
-          <BrandLogo className="h-9 w-28" />
+          <BrandLogo />
           <WorkspaceSwitcher currentWorkspaceId={workspaceId} chatsNeedingHuman={chatsNeedingHuman} />
         </div>
         <div className="flex-1 overflow-y-auto px-3 py-5">

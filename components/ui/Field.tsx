@@ -18,7 +18,7 @@ export function Field({ id, label, hint, errors, className = "", children }: Fie
       </label>
       {children}
       {errorMessage ? (
-        <p id={`${id}-error`} className="text-sm text-coral-deep">
+        <p id={`${id}-error`} className="text-sm text-brand-deep">
           {errorMessage}
         </p>
       ) : (

@@ -1,5 +1,6 @@
 import type { BetaMessageParam, BetaTextBlockParam } from "@anthropic-ai/sdk/resources/beta/messages/messages";
 import type { Customer, MessageAuthor } from "@/lib/db/schema";
+import { BRAND_NAME } from "@/lib/brand";
 import { CUSTOMER_SEGMENT_LABELS } from "@/lib/orders/labels";
 import { ARGENTINA_TIME_ZONE } from "./agent-config";
 
@@ -14,7 +15,7 @@ const argentinaDateTimeFormatter = new Intl.DateTimeFormat("es-AR", {
   timeZone: ARGENTINA_TIME_ZONE,
 });
 
-const TEAM_MESSAGE_PREFIX = "[El equipo de Deseado le escribió al cliente]:";
+const TEAM_MESSAGE_PREFIX = `[El equipo de ${BRAND_NAME} le escribió al cliente]:`;
 
 function describeLinkedCustomer(customer: Customer | null): string {
   if (!customer) return "Cliente vinculado: ninguno todavía";

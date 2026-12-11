@@ -1,7 +1,7 @@
 import { resolveStockLevel, type StockLevel } from "@/lib/products/stock-level";
 
 const stockLevelClasses: Record<StockLevel, string> = {
-  out: "bg-coral/12 text-coral-deep",
+  out: "bg-brand/12 text-brand-deep",
   low: "bg-sun/30 text-ink",
   available: "bg-leaf/12 text-leaf",
 };
@@ -9,7 +9,7 @@ const stockLevelClasses: Record<StockLevel, string> = {
 function describeStock(stockUnits: number, level: StockLevel): string {
   if (level === "out") return "Sin stock";
   if (level === "low") return `Pocas: ${stockUnits}`;
-  return `${stockUnits.toLocaleString("es-AR")} latas`;
+  return `${stockUnits.toLocaleString("es-AR")} unidades`;
 }
 
 export function StockBadge({ stockUnits }: { stockUnits: number }) {

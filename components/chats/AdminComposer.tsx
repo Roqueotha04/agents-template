@@ -34,7 +34,7 @@ export function AdminComposer({ conversationId }: { conversationId: string }) {
           Enviar
         </SubmitButton>
       </div>
-      {bodyError && <p className="text-sm text-coral-deep">{bodyError}</p>}
+      {bodyError && <p className="text-sm text-brand-deep">{bodyError}</p>}
     </form>
   );
 }

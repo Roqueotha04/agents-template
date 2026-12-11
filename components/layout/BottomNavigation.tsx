@@ -29,7 +29,7 @@ export function BottomNavigation({ workspaceId, badgeCounts }: BottomNavigationP
             href={item.href}
             aria-current={isActive ? "page" : undefined}
             className={`relative flex h-15 flex-col items-center justify-center gap-1 text-[0.6875rem] font-medium transition-colors ${
-              isActive ? "text-coral-deep" : "text-ink-faint hover:text-ink"
+              isActive ? "text-brand-deep" : "text-ink-faint hover:text-ink"
             }`}
           >
             <Icon aria-hidden className="size-5" strokeWidth={isActive ? 2.25 : 1.9} />

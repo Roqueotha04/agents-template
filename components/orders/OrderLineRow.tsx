@@ -49,7 +49,7 @@ export function OrderLineRow({
       </div>
       <div className="flex flex-col gap-1">
         <label htmlFor={quantityFieldId} className="text-xs font-medium text-ink-soft">
-          Latas
+          Unidades
         </label>
         <input
           id={quantityFieldId}
@@ -68,7 +68,7 @@ export function OrderLineRow({
         <button
           type="button"
           onClick={onRemove}
-          className="col-span-2 justify-self-start text-sm font-medium text-coral-deep hover:underline sm:col-span-1 sm:pb-2.5"
+          className="col-span-2 justify-self-start text-sm font-medium text-brand-deep hover:underline sm:col-span-1 sm:pb-2.5"
         >
           Quitar
         </button>

@@ -7,7 +7,7 @@ export const requestedLinesSchema = z
   .array(
     z.object({
       producto: z.string().describe("Slug o nombre del producto tal como aparece en ver_catalogo"),
-      cantidad: z.number().describe("Cantidad de latas, número entero mayor a 0"),
+      cantidad: z.number().describe("Cantidad de unidades, número entero mayor a 0"),
     }),
   )
   .describe("Productos y cantidades que pide el cliente");

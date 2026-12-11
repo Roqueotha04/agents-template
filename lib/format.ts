@@ -1,3 +1,5 @@
+import { ORDER_CODE_PREFIX } from "@/lib/brand";
+
 const currencyFormatter = new Intl.NumberFormat("es-AR", {
   style: "currency",
   currency: "ARS",
@@ -40,7 +42,7 @@ export function formatShortDate(date: Date): string {
 }
 
 export function formatOrderCode(orderNumber: number): string {
-  return `DES-${String(orderNumber).padStart(4, "0")}`;
+  return `${ORDER_CODE_PREFIX}-${String(orderNumber).padStart(4, "0")}`;
 }
 
 export function centsToPesos(cents: number): number {

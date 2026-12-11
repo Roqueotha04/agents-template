@@ -9,7 +9,7 @@ export function AttentionSummary({ chatsNeedingHuman }: { chatsNeedingHuman: num
       <p className="flex items-center gap-2.5">
         <span
           aria-hidden
-          className={`size-2 rounded-full ${hasWaitingChats ? "bg-coral motion-safe:animate-pulse" : "bg-leaf"}`}
+          className={`size-2 rounded-full ${hasWaitingChats ? "bg-brand motion-safe:animate-pulse" : "bg-leaf"}`}
         />
         <span className="text-2xl font-semibold tracking-tight text-ink tabular-nums">{chatsNeedingHuman}</span>
       </p>

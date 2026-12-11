@@ -20,11 +20,11 @@ export function ProductForm({ product }: { product?: Product }) {
     <form action={formAction} className="flex flex-col gap-5">
       <FormMessage message={state.message} />
       <div className="grid gap-4 sm:grid-cols-2">
-        <TextField name="name" label="Sabor" required defaultValue={product?.name} errors={errors?.name} />
+        <TextField name="name" label="Nombre" required defaultValue={product?.name} errors={errors?.name} />
         <TextField
           name="imageUrl"
           label="Foto"
-          placeholder="https://… o /productos/sabor.webp"
+          placeholder="https://…"
           defaultValue={product?.imageUrl ?? ""}
           errors={errors?.imageUrl}
         />
@@ -34,7 +34,7 @@ export function ProductForm({ product }: { product?: Product }) {
           inputMode="decimal"
           min={0}
           step="0.01"
-          label="Precio minorista por lata ($)"
+          label="Precio minorista por unidad ($)"
           required
           defaultValue={product ? centsToPesos(product.retailPriceCents) : ""}
           errors={errors?.retailPriceCents}
@@ -45,7 +45,7 @@ export function ProductForm({ product }: { product?: Product }) {
           inputMode="decimal"
           min={0}
           step="0.01"
-          label="Precio mayorista por lata ($)"
+          label="Precio mayorista por unidad ($)"
           hint="Si lo dejás vacío, se usa el minorista."
           defaultValue={product?.wholesalePriceCents ? centsToPesos(product.wholesalePriceCents) : ""}
           errors={errors?.wholesalePriceCents}
@@ -74,7 +74,7 @@ export function ProductForm({ product }: { product?: Product }) {
           inputMode="numeric"
           min={0}
           step={1}
-          label="Stock (latas)"
+          label="Stock (unidades)"
           required
           defaultValue={product?.stockUnits ?? ""}
           errors={errors?.stockUnits}

@@ -3,9 +3,9 @@
 This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` before writing any code. Heed deprecation notices.
 > `middleware` ahora es `proxy.ts` (runtime Node). `cookies()`, `params` y `searchParams` son async. `PageProps<"/ruta">` lo genera el build.
 
-# Deseado — Sistema de gestión
+# Estudio Ve — Sistema de gestión
 
-Panel interno para que Deseado (cold brew en lata) deje las planillas de Excel: un admin inicia sesión, carga productos y clientes, arma pedidos (minoristas, mayoristas, distribución) y sigue su estado con trazabilidad completa. Incluye un agente de ventas con IA (Claude Sonnet 5.5) que atiende por WhatsApp, responde con preguntas frecuentes, revisa stock y levanta pedidos con link de confirmación; un inbox tipo Chatwoot permite seguir y tomar las conversaciones. Hoy los mensajes llegan desde un simulador en el panel; el webhook real de WhatsApp es la próxima etapa.
+Panel interno de Estudio Ve (emprendimiento de Mar del Plata) para dejar las planillas de Excel: un admin inicia sesión, carga productos y clientes, arma pedidos (minoristas, mayoristas, distribución) y sigue su estado con trazabilidad completa. Incluye un agente de ventas con IA (Claude Sonnet 5.5) que atiende por WhatsApp, responde con preguntas frecuentes, revisa stock y levanta pedidos con link de confirmación; un inbox tipo Chatwoot permite seguir y tomar las conversaciones. Hoy los mensajes llegan desde un simulador en el panel; el webhook real de WhatsApp es la próxima etapa. El catálogo y las preguntas frecuentes del seed (cafés fríos) son datos de ejemplo.
 
 > **Precedencia ante conflicto:** las skills (`.claude/skills/`) mandan primero, luego `CLAUDE.md`, y por último este `AGENTS.md`. Las reglas de *landing* de `landing-generator` y las *standing defaults* de landings de `frontend-design` **no aplican** a este proyecto: no es una landing. `frontend-design`, `impeccable` y `design-taste-frontend` sirven como checklist de calidad de UI.
 
@@ -42,6 +42,7 @@ app/
 actions/                 Server Actions ("use server"): auth, orders, customers, products,
                          conversations, simulator, faq, checkout (pública, la autoriza el token)
 lib/
+  brand.ts               nombre, logo y prefijo de código de pedido (fuente única de la marca)
   db/                    schema.ts (Drizzle) · client.ts (getDb lazy) · errors.ts
   auth/                  password (scrypt) · session-token (jose) · session (cookies) · dal (requireAdmin)
   orders/                status (máquina de estados) · labels · pricing · order-schema (Zod)
@@ -57,7 +58,7 @@ components/
   layout/navigation-items.ts  WORKSPACES: secciones e ítems de cada espacio (fuente única de la navegación)
   motion/                wrappers cliente mínimos de motion (MotionProvider, PageTransition, EnterPresence…)
   workspaces/            tarjetas del selector de espacio
-scripts/                 seed.ts · import-shopify-products.ts · data/
+scripts/                 seed.ts · remove-admin.ts · data/ (seed-catalog, seed-faq)
 proxy.ts                 redirección optimista a /login sin sesión (y de /login a /espacios con sesión)
 ```
 - Las rutas **solo componen**: leen datos con `*-queries` y renderizan componentes.
@@ -69,7 +70,7 @@ proxy.ts                 redirección optimista a /login sin sesión (y de /logi
 ## Dominio
 - **Pedido**: `type` (retail | wholesale | distribution), `channel` (admin_panel | whatsapp | instagram | web | phone), `status`.
 - **Estados** (`lib/orders/status.ts`): pending → confirmed → preparing → in_transit → delivered; cancelled desde pending/confirmed/preparing. Los productos solo se modifican en pending/confirmed (`canEditItems`). Esa es la condición que va a usar el chatbot.
-- **Precios**: en centavos (`*_cents`, enteros). Precio por lata minorista y mayorista; mayorista y distribución usan el mayorista. El servidor siempre recalcula precios desde la base; nunca confía en el cliente.
+- **Precios**: en centavos (`*_cents`, enteros). Precio por unidad minorista y mayorista; mayorista y distribución usan el mayorista. El servidor siempre recalcula precios desde la base; nunca confía en el cliente.
 - **Ítems**: guardan `productName` y `unitPriceCents` como snapshot del momento del pedido.
 - **Clientes**: teléfono normalizado `+549…`, Instagram sin `@` en minúscula y DNI solo dígitos, los tres únicos: son las claves con las que el chatbot identifica al cliente.
 - Cambio de estado: un solo `UPDATE … WHERE status = actual` + `INSERT` del evento en un CTE (atómico, sin carreras). Crear/editar ítems usa `db.batch` (transacción HTTP de Neon).
@@ -87,19 +88,19 @@ proxy.ts                 redirección optimista a /login sin sesión (y de /logi
 
 ## Base de datos
 - Variables en `.env.local` (ver `.env.example`): `DATABASE_URL`, `SESSION_SECRET` (≥32 chars), `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_NAME`, `CLAUDE_API_KEY`, `APP_BASE_URL` (para armar el link de checkout).
-- `pnpm db:push` aplica el esquema · `pnpm db:seed` crea/actualiza el admin, el catálogo base y las preguntas frecuentes · `pnpm db:import-products [--dry-run]` sincroniza fotos y descripciones desde la tienda Shopify (no pisa precios).
+- `pnpm db:push` aplica el esquema · `pnpm db:seed` crea/actualiza el admin, el catálogo base y las preguntas frecuentes · `pnpm db:remove-admin <email>` borra un admin.
 
 ## Ejecución — alcance estricto
 - La **única** verificación permitida es `pnpm build`.
 - **Prohibido sin pedido explícito**: `pnpm dev`, abrir navegador, screenshots, o correr scripts contra la base.
 
 ## Diseño
-- Estética de panel de trabajo, minimalista: fondo `canvas` gris cálido, superficies blancas (`surface-card`: radio 16 px, borde `line`, sombra `shadow-card`), jerarquía por peso y tamaño, no por color.
+- Estética de panel de trabajo, minimalista, con la identidad de Estudio Ve (navy `#0B1220`, crema, naranja `#F47121`): fondo `canvas` crema, superficies blancas (`surface-card`: radio 16 px, borde `line`, sombra `shadow-card`), jerarquía por peso y tamaño, no por color.
 - Dos espacios: **Gestión** (resumen, pedidos, clientes, productos, configuración del agente) y **Atención** (inbox + simulador). Se cambia con `WorkspaceSwitcher` arriba del sidebar (y en el header mobile). Un ítem nuevo de navegación se agrega solo en `WORKSPACES`.
 - Mobile-first y responsive sin excepción. En mobile la navegación es una barra inferior con íconos; en desktop, sidebar claro con secciones.
 - Listas de datos (pedidos, clientes): filas apiladas legibles en mobile, no carrusel (es una herramienta de trabajo, no una landing).
-- Tokens (`app/globals.css`): `canvas` · `paper` · `muted` (hover/insets) · `ink` / `ink-soft` / `ink-faint` (texto, de más a menos) · `line` / `line-strong` · radios `rounded-card` y `rounded-control` · sombras `shadow-control`, `shadow-card`, `shadow-raised` (hover), `shadow-overlay`.
-- Color del logo como acento, no como relleno: coral = ítem activo, badges y paso actual del pedido; `sky` = links y foco; `sun`/`leaf` = estados. Botón principal: tinta sólida.
+- Tokens (`app/globals.css`): `canvas` · `paper` · `muted` (hover/insets) · `ink` / `ink-soft` / `ink-faint` (texto, de más a menos) · `brand` / `brand-deep` (naranja; `brand-deep` para texto) · `line` / `line-strong` · radios `rounded-card` y `rounded-control` · sombras `shadow-control`, `shadow-card`, `shadow-raised` (hover), `shadow-overlay`.
+- Color del logo como acento, no como relleno: `brand` (naranja) = ítem activo, badges y paso actual del pedido; `sky` = links y foco; `sun`/`leaf` = estados. Botón principal: tinta sólida.
 - Fuentes: DM Sans en todo (títulos semibold con `tracking-tight`), cifras con `tabular-nums`; DM Mono (`font-mono`) solo para códigos de pedido y horarios.
 - Movimiento con `motion`, sobrio (150–300 ms, ease-out, sin rebotes) y siempre con `MotionConfig reducedMotion="user"`: indicador activo del sidebar (`layoutId`), entrada de página, burbujas nuevas del chat, tarjetas del selector. No animar por animar.
 - Avisos con `Notice` (tonos info/warning/danger/success); chips de filtro con `filterChipClasses`.

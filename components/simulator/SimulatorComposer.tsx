@@ -33,7 +33,7 @@ export function SimulatorComposer({ contact }: { contact: SimulatorContact }) {
         <SimulatorSendButton />
       </div>
       {errorMessage && (
-        <p role="alert" className="px-2 text-xs text-coral-deep">
+        <p role="alert" className="px-2 text-xs text-brand-deep">
           {errorMessage}
         </p>
       )}

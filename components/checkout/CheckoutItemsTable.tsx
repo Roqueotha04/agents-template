@@ -12,7 +12,7 @@ interface CheckoutItemsTableProps {
 }
 
 export function CheckoutItemsTable({ items, totalCents }: CheckoutItemsTableProps) {
-  const totalCans = items.reduce((total, item) => total + item.quantity, 0);
+  const totalUnits = items.reduce((total, item) => total + item.quantity, 0);
 
   return (
     <table className="w-full text-left text-sm">
@@ -21,7 +21,7 @@ export function CheckoutItemsTable({ items, totalCents }: CheckoutItemsTableProp
         <tr className="border-b border-line text-xs text-ink-faint">
           <th scope="col" className="pb-2 font-medium">Producto</th>
           <th scope="col" className="pb-2 text-right font-medium">Cant.</th>
-          <th scope="col" className="hidden pb-2 text-right font-semibold sm:table-cell">Precio x lata</th>
+          <th scope="col" className="hidden pb-2 text-right font-semibold sm:table-cell">Precio x unidad</th>
           <th scope="col" className="pb-2 text-right font-medium">Subtotal</th>
         </tr>
       </thead>
@@ -47,7 +47,7 @@ export function CheckoutItemsTable({ items, totalCents }: CheckoutItemsTableProp
       <tfoot>
         <tr className="border-t border-line-strong">
           <th scope="row" className="pt-3 font-semibold">Total</th>
-          <td className="pt-3 text-right font-semibold tabular-nums">{totalCans}</td>
+          <td className="pt-3 text-right font-semibold tabular-nums">{totalUnits}</td>
           <td className="hidden sm:table-cell" />
           <td className="pt-3 text-right text-lg font-semibold tracking-tight tabular-nums">
             {formatCurrency(totalCents)}

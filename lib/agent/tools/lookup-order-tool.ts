@@ -1,5 +1,6 @@
 import { betaZodTool } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { z } from "zod";
+import { ORDER_CODE_EXAMPLE } from "@/lib/brand";
 import { RECENT_ORDERS_LIMIT } from "../agent-config";
 import type { AgentContext } from "../agent-context";
 import { findCustomerOrderByNumber, listRecentCustomerOrders } from "../agent-queries";
@@ -23,7 +24,7 @@ export function buildLookupOrderTool(context: AgentContext) {
     description:
       "Consulta el estado y el detalle de los pedidos del cliente identificado. Sin número, devuelve sus últimos pedidos.",
     inputSchema: z.object({
-      numero: z.number().optional().describe("Número del pedido; para el código DES-0012 es 12"),
+      numero: z.number().optional().describe(`Número del pedido; para el código ${ORDER_CODE_EXAMPLE} es 12`),
     }),
     strict: true,
     run: async ({ numero }) => {

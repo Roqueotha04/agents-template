@@ -20,7 +20,7 @@ export default async function NewOrderPage({ searchParams }: PageProps<"/pedidos
       <PageHeader
         eyebrow="Pedidos"
         title="Nuevo pedido"
-        description="El precio de cada lata se toma del catálogo según el tipo de pedido."
+        description="El precio de cada unidad se toma del catálogo según el tipo de pedido."
         actions={
           <LinkButton href="/clientes/nuevo" variant="secondary">
             Nuevo cliente

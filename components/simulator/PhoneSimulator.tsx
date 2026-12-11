@@ -1,6 +1,8 @@
+import Image from "next/image";
 import { MessageScrollArea } from "@/components/chats/MessageScrollArea";
 import { EnterPresence } from "@/components/motion/EnterPresence";
 import { MotionListItem } from "@/components/motion/MotionListItem";
+import { BRAND_LOGO_SRC, BRAND_NAME } from "@/lib/brand";
 import type { ConversationMessage } from "@/lib/db/schema";
 import type { SimulatorContact } from "./simulator-contact";
 import { SIMULATOR_TYPING_ROW_CLASSES, simulatorMessageRowClasses } from "./simulator-message-styles";
@@ -24,11 +26,11 @@ export function PhoneSimulator({ contact, messages, isBotTyping }: PhoneSimulato
   return (
     <div className="mx-auto w-full max-w-sm overflow-hidden rounded-[2rem] border-[8px] border-ink bg-ink shadow-overlay">
       <header className="flex items-center gap-3 bg-leaf px-4 py-3 text-paper">
-        <span aria-hidden className="grid size-9 place-items-center rounded-full bg-coral text-sm font-bold text-sun">
-          D
+        <span aria-hidden className="relative size-9 shrink-0 overflow-hidden rounded-full bg-ink">
+          <Image src={BRAND_LOGO_SRC} alt="" fill sizes="36px" className="object-contain p-1.5" />
         </span>
         <div>
-          <p className="text-sm leading-tight font-semibold">Deseado</p>
+          <p className="text-sm leading-tight font-semibold">{BRAND_NAME}</p>
           <p className="text-xs text-paper/75">{isBotTyping ? "escribiendo…" : "en línea"}</p>
         </div>
       </header>

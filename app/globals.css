@@ -1,14 +1,14 @@
 @import "tailwindcss";
 
 :root {
-  --canvas: #f6f5f2;
+  --canvas: #f5f1ea;
   --paper: #ffffff;
-  --muted: #f1f0ec;
-  --ink: #1d2b53;
-  --ink-soft: #535d77;
-  --ink-faint: #656d82;
-  --coral: #e84855;
-  --coral-deep: #c9333f;
+  --muted: #efe9df;
+  --ink: #0b1220;
+  --ink-soft: #4a5266;
+  --ink-faint: #636a7a;
+  --brand: #f47121;
+  --brand-deep: #b84a0c;
   --sun: #f6c915;
   --sky: #2f78b7;
   --leaf: #2e8a5e;
@@ -23,8 +23,8 @@
   --color-ink: var(--ink);
   --color-ink-soft: var(--ink-soft);
   --color-ink-faint: var(--ink-faint);
-  --color-coral: var(--coral);
-  --color-coral-deep: var(--coral-deep);
+  --color-brand: var(--brand);
+  --color-brand-deep: var(--brand-deep);
   --color-sun: var(--sun);
   --color-sky: var(--sky);
   --color-leaf: var(--leaf);
@@ -37,10 +37,10 @@
   --radius-card: 1rem;
   --radius-control: 0.625rem;
 
-  --shadow-control: 0 1px 2px rgb(29 43 83 / 0.06);
-  --shadow-card: 0 1px 2px rgb(29 43 83 / 0.04), 0 4px 16px -8px rgb(29 43 83 / 0.1);
-  --shadow-raised: 0 1px 2px rgb(29 43 83 / 0.05), 0 14px 32px -12px rgb(29 43 83 / 0.2);
-  --shadow-overlay: 0 2px 6px rgb(29 43 83 / 0.06), 0 24px 56px -16px rgb(29 43 83 / 0.3);
+  --shadow-control: 0 1px 2px rgb(11 18 32 / 0.06);
+  --shadow-card: 0 1px 2px rgb(11 18 32 / 0.04), 0 4px 16px -8px rgb(11 18 32 / 0.1);
+  --shadow-raised: 0 1px 2px rgb(11 18 32 / 0.05), 0 14px 32px -12px rgb(11 18 32 / 0.2);
+  --shadow-overlay: 0 2px 6px rgb(11 18 32 / 0.06), 0 24px 56px -16px rgb(11 18 32 / 0.3);
 
   --animate-typing-dot: typing-dot 1.2s ease-in-out infinite;
 }

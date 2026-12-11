@@ -34,7 +34,7 @@ export function describeStockChecks(checks: readonly StockCheckLine[]) {
             se_puede_ofrecer_hasta: offerableUnits(check),
           },
     ),
-    maximo_latas_por_pedido_por_chat: MAX_UNITS_PER_CHATBOT_ORDER,
+    maximo_unidades_por_pedido_por_chat: MAX_UNITS_PER_CHATBOT_ORDER,
     supera_maximo_por_chat: exceedsChatLimit,
     derivar_al_equipo_comercial: exceedsChatLimit,
   };

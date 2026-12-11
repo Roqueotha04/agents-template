@@ -5,28 +5,28 @@ type FaqSeed = Pick<
   "question" | "answer" | "keywords" | "category" | "isActive"
 >;
 
-export const DESEADO_FAQ: readonly FaqSeed[] = [
+export const SEED_FAQ: readonly FaqSeed[] = [
   {
     category: "envios",
     question: "¿Envían a todo el país?",
     answer:
-      "¡Sí! Mandamos a todo el país por correo o transporte. En CABA y GBA tenemos envío propio.",
+      "¡Sí! Mandamos a todo el país por correo o transporte. En Mar del Plata tenemos envío propio.",
     keywords:
-      "envio envíos enviar envian envían mandan mandas despachan despacho interior provincias todo el pais país cordoba rosario mendoza correo transporte llega llegan caba gba conurbano",
+      "envio envíos enviar envian envían mandan mandas despachan despacho interior provincias todo el pais país correo transporte llega llegan mar del plata mdp costa batan batán",
   },
   {
     category: "envios",
     question: "¿Cuánto tarda en llegar el pedido?",
     answer:
-      "En CABA y GBA llega en 24 a 72 h hábiles. Al interior tarda entre 3 y 7 días hábiles según la zona.",
+      "En Mar del Plata llega en 24 a 72 h hábiles. Al interior tarda entre 3 y 7 días hábiles según la zona.",
     keywords:
-      "cuanto tarda demora demoran tiempo de entrega dias días horas plazo cuando llega llegada rapido rápido interior caba gba",
+      "cuanto tarda demora demoran tiempo de entrega dias días horas plazo cuando llega llegada rapido rápido interior mar del plata mdp",
   },
   {
     category: "envios",
     question: "¿Cuánto cuesta el envío?",
     answer:
-      "El costo se calcula según la zona y la cantidad de latas. En CABA y GBA el envío es sin cargo desde 24 latas.",
+      "El costo se calcula según la zona y la cantidad de latas. En Mar del Plata el envío es sin cargo desde 24 latas.",
     keywords:
       "costo envio envío precio del envio cuanto sale el envio cuesta flete gratis sin cargo bonificado tarifa cobran el envio",
     isActive: false,
@@ -35,7 +35,7 @@ export const DESEADO_FAQ: readonly FaqSeed[] = [
     category: "envios",
     question: "¿Entregan en el día?",
     answer:
-      "Por ahora no hacemos entregas en el día. En CABA y GBA lo más rápido es dentro de las 24 h hábiles de confirmado el pedido.",
+      "Por ahora no hacemos entregas en el día. En Mar del Plata lo más rápido es dentro de las 24 h hábiles de confirmado el pedido.",
     keywords:
       "en el dia día hoy mismo urgente express inmediato rapido rápido entrega hoy para hoy mañana",
   },
@@ -99,7 +99,7 @@ export const DESEADO_FAQ: readonly FaqSeed[] = [
     category: "producto",
     question: "¿Cuánta cafeína tiene cada sabor?",
     answer:
-      "Depende del sabor: van de 75 a 170 mg por lata. El Tonic es el más suave y el Original el más intenso.",
+      "Depende del sabor: van de 75 a 170 mg por lata. El Café Tónica es el más suave y el Negro Clásico el más intenso.",
     keywords:
       "cafeina cafeína mg miligramos cuanta cafeina fuerte intenso suave energia energía despierta cuanto cafe por lata",
   },
@@ -107,7 +107,7 @@ export const DESEADO_FAQ: readonly FaqSeed[] = [
     category: "producto",
     question: "¿Tiene azúcar?",
     answer:
-      "El Original y el Vaini Black no tienen azúcar agregada. Los lattes sí llevan.",
+      "El Negro Clásico y el Negro Vainilla no tienen azúcar agregada. Los lattes sí llevan.",
     keywords:
       "azucar azúcar endulzado dulce sin azucar calorias calorías diabetico diabético edulcorante light keto",
   },
@@ -115,7 +115,7 @@ export const DESEADO_FAQ: readonly FaqSeed[] = [
     category: "producto",
     question: "¿Es vegano o sin lactosa?",
     answer:
-      "El Original, el Tonic y el Vaini Black no llevan lácteos, y el Caramel Latte está hecho con leche de avena. El Mocha sí lleva leche.",
+      "El Negro Clásico, el Café Tónica y el Negro Vainilla no llevan lácteos, y el Latte Caramelo está hecho con leche de avena. El Latte Cacao sí lleva leche.",
     keywords:
       "vegano vegana vegan lactosa sin lactosa leche lacteos lácteos avena vegetal intolerante alergia plant based",
   },
@@ -147,7 +147,7 @@ export const DESEADO_FAQ: readonly FaqSeed[] = [
     category: "producto",
     question: "¿Qué sabor me recomendás?",
     answer:
-      "Si te gusta el café negro, andá por el Original o el Vaini Black. Si querés algo cremoso, el Caramel Latte o el Mocha. Y para algo refrescante, el Tonic.",
+      "Si te gusta el café negro, andá por el Negro Clásico o el Negro Vainilla. Si querés algo cremoso, el Latte Caramelo o el Latte Cacao. Y para algo refrescante, el Café Tónica.",
     keywords:
       "recomendas recomendás recomendacion recomendación cual elijo cuál sabor favorito mas rico más vendido probar primero sabores",
   },

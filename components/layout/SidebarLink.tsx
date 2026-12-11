@@ -20,14 +20,14 @@ export function SidebarLink({ item, isActive, badgeCount }: SidebarLinkProps) {
       href={item.href}
       aria-current={isActive ? "page" : undefined}
       className={`relative flex h-9 items-center gap-2.5 rounded-control px-3 text-sm font-medium transition-colors ${
-        isActive ? "text-coral-deep" : "text-ink-soft hover:bg-muted hover:text-ink"
+        isActive ? "text-brand-deep" : "text-ink-soft hover:bg-muted hover:text-ink"
       }`}
     >
       {isActive && (
         <motion.span
           layoutId="sidebar-active-item"
           aria-hidden
-          className="absolute inset-0 rounded-control bg-coral/8 ring-1 ring-coral/12"
+          className="absolute inset-0 rounded-control bg-brand/8 ring-1 ring-brand/12"
           transition={{ duration: 0.28, ease: EASE_OUT_QUINT }}
         />
       )}

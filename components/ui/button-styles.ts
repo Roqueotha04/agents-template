@@ -6,7 +6,7 @@ const baseClasses =
 const variantClasses: Record<ButtonVariant, string> = {
   primary: "bg-ink text-paper shadow-control hover:bg-ink/90 active:bg-ink",
   secondary: "border border-line-strong bg-paper text-ink shadow-control hover:bg-muted",
-  danger: "border border-coral/30 bg-paper text-coral-deep shadow-control hover:border-coral/50 hover:bg-coral/6",
+  danger: "border border-brand/30 bg-paper text-brand-deep shadow-control hover:border-brand/50 hover:bg-brand/6",
   ghost: "text-ink-soft hover:bg-muted hover:text-ink",
 };
 

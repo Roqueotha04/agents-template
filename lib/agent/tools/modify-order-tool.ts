@@ -1,5 +1,6 @@
 import { betaZodTool } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { z } from "zod";
+import { ORDER_CODE_EXAMPLE } from "@/lib/brand";
 import { findOrCreateActiveCheckoutLink } from "@/lib/checkout/checkout-links";
 import { appendSystemMessage } from "@/lib/conversations/conversation-mutations";
 import { ORDER_STATUS_LABELS } from "@/lib/orders/labels";
@@ -17,7 +18,7 @@ import { UNIDENTIFIED_CUSTOMER_PROBLEM } from "./identified-customer";
 import { guardOrderRules, toolProblem, toolResult } from "./tool-result";
 
 const modifyOrderSchema = z.object({
-  numero: z.number().describe("Número del pedido; para el código DES-0012 es 12"),
+  numero: z.number().describe(`Número del pedido; para el código ${ORDER_CODE_EXAMPLE} es 12`),
   lineas: requestedLinesSchema.describe("Cómo tiene que quedar el pedido completo, con todos sus productos"),
 });
 

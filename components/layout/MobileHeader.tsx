@@ -11,7 +11,7 @@ interface MobileHeaderProps {
 export function MobileHeader({ workspaceId, chatsNeedingHuman }: MobileHeaderProps) {
   return (
     <header className="sticky top-0 z-20 flex items-center gap-3 border-b border-line bg-paper/92 px-4 py-2.5 backdrop-blur-md lg:hidden">
-      <BrandLogo className="h-8 w-22 max-[380px]:hidden" />
+      <BrandLogo />
       <WorkspaceSwitcher
         currentWorkspaceId={workspaceId}
         chatsNeedingHuman={chatsNeedingHuman}

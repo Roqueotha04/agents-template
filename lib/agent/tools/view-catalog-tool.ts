@@ -1,5 +1,6 @@
 import { betaZodTool } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { z } from "zod";
+import { BRAND_NAME } from "@/lib/brand";
 import { formatCurrency } from "@/lib/format";
 import { LOW_STOCK_THRESHOLD } from "../agent-config";
 import { listActiveCatalog, type CatalogProduct } from "../agent-queries";
@@ -27,8 +28,7 @@ function describeCatalogProduct(product: CatalogProduct) {
 export function buildViewCatalogTool() {
   return betaZodTool({
     name: "ver_catalogo",
-    description:
-      "Devuelve los productos activos de Deseado con precio por lata minorista y mayorista y su disponibilidad. Usala para responder sobre sabores y precios y para saber el slug de cada producto.",
+    description: `Devuelve los productos activos de ${BRAND_NAME} con precio por unidad minorista y mayorista y su disponibilidad. Usala para responder sobre productos y precios y para saber el slug de cada producto.`,
     inputSchema: z.object({}),
     strict: true,
     run: async () => {

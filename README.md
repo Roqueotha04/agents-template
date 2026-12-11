@@ -1,6 +1,6 @@
-# Deseado — Sistema de gestión
+# Estudio Ve — Sistema de gestión
 
-Panel para gestionar pedidos minoristas, mayoristas y de distribución de Deseado, con trazabilidad de cada cambio de estado.
+Panel para gestionar pedidos minoristas, mayoristas y de distribución de Estudio Ve, con trazabilidad de cada cambio de estado.
 
 ## Puesta en marcha
 
@@ -12,9 +12,7 @@ Panel para gestionar pedidos minoristas, mayoristas y de distribución de Desead
 ```bash
 pnpm install
 pnpm db:push        # crea las tablas
-pnpm db:seed        # crea el admin y los 6 sabores base
-pnpm db:import-products --dry-run   # opcional: ver qué trae la tienda
-pnpm db:import-products             # sincroniza fotos y descripciones
+pnpm db:seed        # crea el admin, el catálogo de ejemplo y las preguntas frecuentes
 ```
 
 5. `pnpm dev` y entrar en `/login`.
@@ -23,6 +21,7 @@ pnpm db:import-products             # sincroniza fotos y descripciones
 
 - **Pedidos**: alta con cálculo de precio según el tipo, filtros por estado, tipo y búsqueda, recorrido de estados, edición de productos mientras está pendiente o confirmado, notas e historial completo.
 - **Clientes**: minoristas, mayoristas y distribuidores, identificados por WhatsApp e Instagram.
-- **Productos**: catálogo de latas con precio minorista y mayorista por lata.
+- **Productos**: catálogo con precio minorista y mayorista por unidad y control de stock.
+- **Atención**: agente de IA por WhatsApp con inbox para tomar las conversaciones.
 
 Más detalle de arquitectura y reglas en [AGENTS.md](AGENTS.md).

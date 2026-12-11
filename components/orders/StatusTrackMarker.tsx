@@ -6,8 +6,8 @@ export function StatusTrackMarker({ state, children }: { state: StepState; child
   if (state === "current") {
     return (
       <span aria-hidden className="relative grid size-5 shrink-0 place-items-center">
-        <span className="absolute inset-0 rounded-full bg-coral/25 motion-safe:animate-ping" />
-        <span className="relative size-5 rounded-full border-[5px] border-coral bg-paper" />
+        <span className="absolute inset-0 rounded-full bg-brand/25 motion-safe:animate-ping" />
+        <span className="relative size-5 rounded-full border-[5px] border-brand bg-paper" />
       </span>
     );
   }

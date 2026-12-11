@@ -8,7 +8,7 @@ import {
   requiredText,
 } from "@/lib/validation";
 
-const requiredStockUnits = requiredText("Ingresá el stock en latas").pipe(
+const requiredStockUnits = requiredText("Ingresá el stock en unidades").pipe(
   z.coerce
     .number<string>({ error: "Tiene que ser un número" })
     .int({ error: "Tiene que ser un número entero" })
@@ -25,7 +25,7 @@ export const productInputSchema = z.object({
   imageUrl: optionalText.pipe(
     z
       .union([z.url(), z.string().regex(/^\/[\w\-./]+$/)], {
-        error: "Usá un link (https://…) o una ruta del sitio (/productos/sabor.webp)",
+        error: "Usá un link (https://…) o una ruta del sitio (/productos/foto.webp)",
       })
       .nullable(),
   ),
