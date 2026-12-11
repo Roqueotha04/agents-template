@@ -1,0 +1,5 @@
+export const MAX_UNITS_PER_ORDER_LINE = 10_000;
+
+export const WHOLESALE_MIN_UNITS = 48;
+
+export const MAX_UNITS_PER_CHATBOT_ORDER = 240;

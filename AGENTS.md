@@ -1,0 +1,106 @@
+# This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` before writing any code. Heed deprecation notices.
+> `middleware` ahora es `proxy.ts` (runtime Node). `cookies()`, `params` y `searchParams` son async. `PageProps<"/ruta">` lo genera el build.
+
+# Deseado — Sistema de gestión
+
+Panel interno para que Deseado (cold brew en lata) deje las planillas de Excel: un admin inicia sesión, carga productos y clientes, arma pedidos (minoristas, mayoristas, distribución) y sigue su estado con trazabilidad completa. Incluye un agente de ventas con IA (Claude Sonnet 5.5) que atiende por WhatsApp, responde con preguntas frecuentes, revisa stock y levanta pedidos con link de confirmación; un inbox tipo Chatwoot permite seguir y tomar las conversaciones. Hoy los mensajes llegan desde un simulador en el panel; el webhook real de WhatsApp es la próxima etapa.
+
+> **Precedencia ante conflicto:** las skills (`.claude/skills/`) mandan primero, luego `CLAUDE.md`, y por último este `AGENTS.md`. Las reglas de *landing* de `landing-generator` y las *standing defaults* de landings de `frontend-design` **no aplican** a este proyecto: no es una landing. `frontend-design`, `impeccable` y `design-taste-frontend` sirven como checklist de calidad de UI.
+
+## Regla #0 — Clean code, sin excepciones
+- Nombres descriptivos en todo (variables, funciones, componentes, archivos).
+- Componentes y módulos pequeños, de una sola responsabilidad.
+- Sin comentarios en el código; el código se explica solo.
+- Si una solución rápida ensucia el código, no se usa: se busca la versión limpia.
+
+## Stack
+Next.js 16 (App Router, Server Components + Server Actions) + React 19 + Tailwind CSS 4 + TypeScript + Zod 4 + Drizzle ORM + Neon Postgres (`@neondatabase/serverless`, driver HTTP) + `jose` (sesión JWT en cookie) + `@anthropic-ai/sdk` (agente) + `motion` (animaciones, `motion/react`) + `lucide-react` (íconos).
+- Versiones congeladas: nunca downgradear Next/React/Tailwind/TS. Verificar peer deps antes de agregar librerías.
+- Gestor de paquetes: **pnpm**. No introducir lockfiles de `npm`/`yarn`.
+- Tailwind 4: tema en `app/globals.css` (`:root` + `@theme inline`). No hay `tailwind.config.ts`.
+- **No** es export estático: hay servidor, base de datos y sesión. No volver a poner `output: 'export'`.
+- Alias `@/*` → raíz del proyecto.
+
+## Arquitectura
+```
+app/
+  login/                 login (pública); al entrar redirige a /espacios
+  espacios/              selector de espacio de trabajo (Gestión o Atención), protegido
+  (gestion)/             espacio Gestión; layout.tsx llama requireAdmin() y monta AppShell workspace="gestion"
+    page.tsx             resumen
+    pedidos/ · pedidos/nuevo/ · pedidos/[id]/ · pedidos/[id]/editar/
+    clientes/ · clientes/nuevo/ · clientes/[id]/ · clientes/[id]/editar/
+    productos/ · productos/nuevo/ · productos/[id]/
+    agente/ · agente/faq/ estado del bot y preguntas frecuentes (configuración)
+  (atencion)/            espacio Atención; mismo shell con workspace="atencion"
+    chats/ · chats/[id]/ inbox de conversaciones (tomar, devolver al bot, responder)
+    simulador/           simulador de WhatsApp
+  (gestion|atencion)/template.tsx  transición de entrada de página (PageTransition)
+  checkout/[token]/      pública: el cliente confirma su pedido (excepción en proxy.ts)
+actions/                 Server Actions ("use server"): auth, orders, customers, products,
+                         conversations, simulator, faq, checkout (pública, la autoriza el token)
+lib/
+  db/                    schema.ts (Drizzle) · client.ts (getDb lazy) · errors.ts
+  auth/                  password (scrypt) · session-token (jose) · session (cookies) · dal (requireAdmin)
+  orders/                status (máquina de estados) · labels · pricing · order-schema (Zod)
+                         order-queries · order-mutations · order-filters · actor
+  customers/ · products/ mismo patrón: *-schema, *-queries, *-mutations
+                         customer-identity (DNI/teléfono para el bot) · products/stock
+  faq/                   schema · queries · mutations · faq-search (full-text 'spanish', el RAG del bot)
+  conversations/         queries · mutations (receiveCustomerMessage = entrada única por canal) · agent-inputs
+  checkout/              links (token 48 h) · state · queries · confirm-checkout
+  agent/                 cliente Anthropic · system prompt · tools (una por archivo) · runAgentTurn
+components/
+  ui/ layout/ orders/ customers/ products/ dashboard/ auth/ chats/ simulator/ faq/ agent/ checkout/
+  layout/navigation-items.ts  WORKSPACES: secciones e ítems de cada espacio (fuente única de la navegación)
+  motion/                wrappers cliente mínimos de motion (MotionProvider, PageTransition, EnterPresence…)
+  workspaces/            tarjetas del selector de espacio
+scripts/                 seed.ts · import-shopify-products.ts · data/
+proxy.ts                 redirección optimista a /login sin sesión (y de /login a /espacios con sesión)
+```
+- Las rutas **solo componen**: leen datos con `*-queries` y renderizan componentes.
+- Las **reglas de negocio viven en `lib/`**, nunca en actions ni componentes. Las Server Actions solo: verifican sesión → validan con Zod → llaman a `lib/*-mutations` → `revalidatePath`/`redirect`.
+- Toda mutación de pedidos recibe un `Actor` (`admin` | `chatbot` | `system`) y deja un evento en `order_events`. El futuro endpoint del chatbot debe reutilizar `lib/orders/order-mutations.ts` tal cual, con `actor.type = "chatbot"`.
+- Server Components por defecto; `"use client"` solo para formularios con estado (`useActionState`) o navegación activa (`usePathname`).
+- Los módulos de queries importan `server-only`. `lib/db/client.ts`, `lib/auth/password.ts` y las mutaciones no, porque los usan los scripts de `tsx`.
+
+## Dominio
+- **Pedido**: `type` (retail | wholesale | distribution), `channel` (admin_panel | whatsapp | instagram | web | phone), `status`.
+- **Estados** (`lib/orders/status.ts`): pending → confirmed → preparing → in_transit → delivered; cancelled desde pending/confirmed/preparing. Los productos solo se modifican en pending/confirmed (`canEditItems`). Esa es la condición que va a usar el chatbot.
+- **Precios**: en centavos (`*_cents`, enteros). Precio por lata minorista y mayorista; mayorista y distribución usan el mayorista. El servidor siempre recalcula precios desde la base; nunca confía en el cliente.
+- **Ítems**: guardan `productName` y `unitPriceCents` como snapshot del momento del pedido.
+- **Clientes**: teléfono normalizado `+549…`, Instagram sin `@` en minúscula y DNI solo dígitos, los tres únicos: son las claves con las que el chatbot identifica al cliente.
+- Cambio de estado: un solo `UPDATE … WHERE status = actual` + `INSERT` del evento en un CTE (atómico, sin carreras). Crear/editar ítems usa `db.batch` (transacción HTTP de Neon).
+
+## Agente de IA
+- Modelo `claude-sonnet-5-5` vía Messages API + Tool Runner, effort `low`, fallback de rechazos del lado del servidor. La key es `CLAUDE_API_KEY` (no `ANTHROPIC_API_KEY`).
+- Las tools llaman a `lib/` (nunca SQL propio de reglas de negocio) y actúan con `actor = { type: "chatbot" }`, canal `whatsapp`.
+- `conversations.agentTranscript` guarda el historial exacto de Anthropic y **solo se le agrega al final**: nunca editar ni borrar entradas (Sonnet 5.5 valida el historial). `conversation_messages` es la vista para el inbox.
+- Un turno: `receiveCustomerMessage` → `after(() => runAgentTurn(id))`. Lock por conversación (`agentBusyUntil`); si la conversación está tomada (`mode = human`) el bot no responde.
+- Flujo de compra: stock → DNI (cliente existente usa su segmento; nuevo: mayorista desde `WHOLESALE_MIN_UNITS`) → pedido `pending` + link `/checkout/[token]` → al confirmar pasa a `confirmed`.
+- Webhook real (próxima etapa): `app/api/whatsapp/webhook/route.ts` solo debe llamar a `receiveCustomerMessage` + `runAgentTurn` y enviar la respuesta por la API de Meta.
+
+## Stock
+- `products.stockUnits` con check `>= 0`. Se descuenta al pasar `pending → confirmed` y se devuelve al cancelar desde `confirmed`/`preparing`, dentro del mismo CTE del cambio de estado. Editar ítems de un pedido confirmado reajusta el stock en el mismo `db.batch`.
+
+## Base de datos
+- Variables en `.env.local` (ver `.env.example`): `DATABASE_URL`, `SESSION_SECRET` (≥32 chars), `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_NAME`, `CLAUDE_API_KEY`, `APP_BASE_URL` (para armar el link de checkout).
+- `pnpm db:push` aplica el esquema · `pnpm db:seed` crea/actualiza el admin, el catálogo base y las preguntas frecuentes · `pnpm db:import-products [--dry-run]` sincroniza fotos y descripciones desde la tienda Shopify (no pisa precios).
+
+## Ejecución — alcance estricto
+- La **única** verificación permitida es `pnpm build`.
+- **Prohibido sin pedido explícito**: `pnpm dev`, abrir navegador, screenshots, o correr scripts contra la base.
+
+## Diseño
+- Estética de panel de trabajo, minimalista: fondo `canvas` gris cálido, superficies blancas (`surface-card`: radio 16 px, borde `line`, sombra `shadow-card`), jerarquía por peso y tamaño, no por color.
+- Dos espacios: **Gestión** (resumen, pedidos, clientes, productos, configuración del agente) y **Atención** (inbox + simulador). Se cambia con `WorkspaceSwitcher` arriba del sidebar (y en el header mobile). Un ítem nuevo de navegación se agrega solo en `WORKSPACES`.
+- Mobile-first y responsive sin excepción. En mobile la navegación es una barra inferior con íconos; en desktop, sidebar claro con secciones.
+- Listas de datos (pedidos, clientes): filas apiladas legibles en mobile, no carrusel (es una herramienta de trabajo, no una landing).
+- Tokens (`app/globals.css`): `canvas` · `paper` · `muted` (hover/insets) · `ink` / `ink-soft` / `ink-faint` (texto, de más a menos) · `line` / `line-strong` · radios `rounded-card` y `rounded-control` · sombras `shadow-control`, `shadow-card`, `shadow-raised` (hover), `shadow-overlay`.
+- Color del logo como acento, no como relleno: coral = ítem activo, badges y paso actual del pedido; `sky` = links y foco; `sun`/`leaf` = estados. Botón principal: tinta sólida.
+- Fuentes: DM Sans en todo (títulos semibold con `tracking-tight`), cifras con `tabular-nums`; DM Mono (`font-mono`) solo para códigos de pedido y horarios.
+- Movimiento con `motion`, sobrio (150–300 ms, ease-out, sin rebotes) y siempre con `MotionConfig reducedMotion="user"`: indicador activo del sidebar (`layoutId`), entrada de página, burbujas nuevas del chat, tarjetas del selector. No animar por animar.
+- Avisos con `Notice` (tonos info/warning/danger/success); chips de filtro con `filterChipClasses`.
+- Copy en español argentino (voseo), verbos concretos en botones ("Crear pedido", "Despachar").
